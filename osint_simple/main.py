@@ -13,6 +13,8 @@ except ImportError:
 
 # Import modules
 from .modules import usernames, social, email_check, leaks, archive, telegram, google_intel, geo, darkweb
+from .modules import whois_lookup, dns_recon, phone_info
+from .modules.intel import gather_intel
 
 def interactive_mode():
     print_banner()
@@ -32,6 +34,14 @@ def interactive_mode():
         print(f"8. {CYAN}Metadata (ExifTool){RESET} - Images/PDFs {'[Ready]' if tools_status.get('exiftool') else '[Missing (System)]'}")
         print(f"9. {CYAN}IP Geolocation{RESET} - Trace IP Address")
         
+        print(f"\n{BOLD}--- DOMAIN & NETWORK ---{RESET}")
+        print(f"11. {CYAN}WHOIS Lookup{RESET} - Domain registration info")
+        print(f"12. {CYAN}DNS Recon{RESET} - Records & zone transfer check")
+        print(f"13. {CYAN}Domain Intel (theHarvester){RESET} - Emails & subdomains {'[Ready]' if tools_status.get('theHarvester') else '[Missing]'}")
+
+        print(f"\n{BOLD}--- PHONE ---{RESET}")
+        print(f"14. {CYAN}Phone Number Info{RESET} - Carrier, country, line type")
+
         print(f"\n{BOLD}--- GENERAL ---{RESET}")
         print(f"10. {CYAN}Archive/History{RESET} (Wayback Machine)")
         print("99. Install Missing Tools")
@@ -133,6 +143,27 @@ def interactive_mode():
                 target = input("Enter URL to save: ")
                 archive.save_url(target)
                 
+        elif choice == "11":
+            target = input("Enter domain (e.g. example.com): ")
+            whois_lookup.lookup_domain(target)
+
+        elif choice == "12":
+            target = input("Enter domain (e.g. example.com): ")
+            dns_recon.enumerate_dns(target)
+
+        elif choice == "13":
+            if ensure_tool("theHarvester"):
+                target = input("Enter domain: ")
+                limit = input("Result limit [default 50]: ").strip() or "50"
+                source = input("Data source [default all]: ").strip() or "all"
+                gather_intel(target, int(limit), source)
+            else:
+                log_error("theHarvester is required.")
+
+        elif choice == "14":
+            target = input("Enter phone number in international format (e.g. +12025550199): ")
+            phone_info.analyze_phone(target)
+
         elif choice == "99":
             print(f"\n{BOLD}Verifying dependencies...{RESET}")
             status = check_tools()

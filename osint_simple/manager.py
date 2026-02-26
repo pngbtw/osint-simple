@@ -13,6 +13,7 @@ TOOLS = {
     "h8mail": {"cmd": os.path.join(VENV_BIN, "h8mail"), "pip": "h8mail"},
     "telegram-checker": {"cmd": os.path.join(VENV_BIN, "telegram-phone-number-checker"), "pip": "telegram-phone-number-checker"},
     "ghunt": {"cmd": os.path.join(VENV_BIN, "ghunt"), "pip": "ghunt"},
+    "theHarvester": {"cmd": os.path.join(VENV_BIN, "theHarvester"), "pip": "theHarvester"},
 }
 
 def check_tools():

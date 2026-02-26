@@ -334,13 +334,17 @@ class TestGatherIntel:
             assert "-b" in cmd
             assert "google" in cmd
 
-    def test_raises_key_error_when_theharvester_missing_from_tools(self):
-        """Documents the source bug: TOOLS has no 'theHarvester' entry."""
+    def test_theharvester_is_registered_in_tools(self):
+        """theHarvester is now registered in TOOLS — no KeyError on call."""
         from osint_simple.modules.intel import gather_intel
-        import pytest
-        # Without patching TOOLS, the function raises KeyError immediately
-        with pytest.raises(KeyError, match="theHarvester"):
-            gather_intel("example.com")
+        from osint_simple.manager import TOOLS
+        # Bug is fixed: key now exists
+        assert "theHarvester" in TOOLS
+        # Calling gather_intel should not raise KeyError; it may log an error
+        # if the binary is absent, but should not crash on a missing dict key.
+        with patch('osint_simple.modules.intel.subprocess.Popen',
+                   side_effect=FileNotFoundError):
+            gather_intel("example.com")  # no KeyError raised
 
     def test_handles_file_not_found(self, capsys):
         from osint_simple.modules.intel import gather_intel
