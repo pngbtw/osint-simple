@@ -1,0 +1,9 @@
+[run]
+source = osint_simple
+omit =
+    */tests/*
+    start.py
+
+[report]
+show_missing = true
+skip_covered = false
